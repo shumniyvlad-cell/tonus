@@ -162,11 +162,11 @@
   bindPills('time', 'time');
   renderMenu();
 
-  // ── предварительная запись: шаг 1 анкета, шаг 2 «ты в списке». «Назад» телефона закрывает окно.
-  // Пока цен нет, заявка уходит на приёмник с админкой. Когда вернём оплату, это окно меняется обратно.
+  // ── запись: шаг 1 анкета с ценами, шаг 2 «напиши Кристине». «Назад» телефона закрывает окно.
+  // Оплаты на сайте нет: заявка с ценой уходит в админку, об оплате договариваются в переписке.
   const host = location.hostname;
   const API = /(^|\.)shahkris\.ru$|\.sslip\.io$/.test(host) ? '/api/lead'
-    : /^(localhost|127\.0\.0\.1)$/.test(host) ? 'http://localhost:8831/api/lead'
+    : /^(localhost|127\.0\.0\.1)$/.test(host) ? 'http://localhost:8941/api/lead'
     : 'https://shahkris.ru/api/lead';
   const dlg = document.getElementById('buy');
   const form = document.getElementById('buy-form');
@@ -179,10 +179,11 @@
   const formErr = document.getElementById('e-form');
   const fConsent = document.getElementById('f-consent');
   const groups = [...form.querySelectorAll('.chips')];
-  const DONE = {
-    course: 'Напишу тебе, как только откроем курс. Первыми зайдут те, кто в этом списке.',
-    personal: 'Напишу тебе в течение пары дней, подберём время первой тренировки.',
-    group: 'Напишу тебе перед первым эфиром группы и пришлю расписание.',
+  // с этим текстом человек пишет Кристине. Цены менять сразу в трёх местах: здесь, в index.html и в server/server.mjs
+  const ORDER = {
+    course: 'курс «Тонус за 6 недель», 6 900 ₽',
+    personal: '10 личных тренировок, 24 900 ₽',
+    group: 'группа онлайн, 3 490 ₽ в месяц',
   };
   let pushed = false, lastFocus = null, busy = false;
 
@@ -286,8 +287,10 @@
     sendBtn.removeAttribute('aria-busy');
     sendBtn.innerHTML = '<span class="pay-label">Записаться</span>';
     if (!ok) { formErr.hidden = false; return; }
-    document.getElementById('done-title').textContent = `${name}, ты в списке!`;
-    document.getElementById('done-text').textContent = DONE[product];
+    document.getElementById('done-title').textContent = `${name}, заявка у меня!`;
+    document.getElementById('done-text').textContent = 'Остался один шаг: напиши мне в\u00a0Telegram. Сообщение уже готово, просто отправь его. Договоримся о\u00a0старте и\u00a0оплате.';
+    document.getElementById('write-tg').href = 'https://t.me/Shah_Kris_fit?text='
+      + encodeURIComponent(`Привет, Кристина! Записалась на сайте: ${ORDER[product]}. Подскажи, когда старт и как оплатить?`);
     showStep(2);
     dlg.scrollTop = 0;
     dlg.querySelector('.step--done .btn--lime').focus();
